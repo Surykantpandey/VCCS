@@ -28,3 +28,18 @@ jobs:
       - run: npm test
         env:
           DB_NAME: vccs_test
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated simulator
+        run: |
+          umask 077
+          echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+          docker compose up -d --build
+      - name: Check startup, browser bundle and audio storage
+        run: |
+          curl --retry 10 --retry-delay 2 --retry-connrefused -fsS http://localhost:5000/ | grep 'VCCS Backend'
+          curl -fsS http://localhost:5000/main.js -o /dev/null
+          docker compose exec -T web test -w /app/backend/audio

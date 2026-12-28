@@ -7,7 +7,7 @@ RUN --mount=type=bind,target=/src --mount=type=secret,id=ca set -eu; \
     npm ci --no-audit; \
     npm run build; \
     npm prune --omit=dev --offline --no-audit; \
-    mkdir -p audio; chown node audio; \
+    chmod -R a+rX /app; mkdir -p audio; chown node audio; \
     apt-get update; apt-get install -y --no-install-recommends ffmpeg ca-certificates; \
     if [ "$AI" = true ]; then \
       apt-get install -y python3-venv; python3 -m venv /opt/stt; \
