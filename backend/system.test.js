@@ -120,6 +120,7 @@ test(
           await a.getByText("Audio verified").waitFor();
           const row = (await api("events", admin)).at(-1);
           key = row.event_id;
+          assert.ok(row.details.micEnabled);
           assert.ok(row.details.receivedEnergy);
           assert.equal(row.event_status, "ended");
           assert.equal(
@@ -182,6 +183,19 @@ insert into recordings(event_id,recording_status,created_at) select event_id,'pe
         }
       },
     );
+    await t.test("loss of saved file and absent recording row", async () => {
+      await fs.rename(file(key), file(key) + ".unavailable");
+      const e = await one(
+        "insert into communication_events(user_id,channel_id,event_type,event_status) select user_id,1,'ptt','failed' from users where email=$1 returning event_id",
+        accounts[0].email,
+      );
+      await inspect();
+      for (const k of [key, e.event_id]) {
+        const r = await one("select * from recordings where event_id=$1", k);
+        assert.equal(r.recording_status, "missing");
+        assert.equal(r.file_verified, false);
+      }
+    });
     await t.test("restricted channel rejects a nonmember", async () => {
       const c = await api("channels", admin, { channel_name: "Access test" });
       const response = await fetch(

@@ -43,21 +43,19 @@ app.use((e, req, res, next) => {
         ? 409
         : e.status || 500;
   if (status === 500) console.error(e.code || e.name);
-  res
-    .status(status)
-    .json({
-      error:
-        {
-          400: "Check your input",
-          401: "Invalid credentials or expired session",
-          403: "Access denied",
-          404: "Unavailable",
-          409: "Conflict or unavailable evidence",
-          413: "Upload too large",
-          422: "Recording verification failed",
-          503: "Local transcription unavailable or no speech detected",
-        }[status] || "Request failed",
-    });
+  res.status(status).json({
+    error:
+      {
+        400: "Check your input",
+        401: "Invalid credentials or expired session",
+        403: "Access denied",
+        404: "Unavailable",
+        409: "Conflict or unavailable evidence",
+        413: "Upload too large",
+        422: "Recording verification failed",
+        503: "Local transcription unavailable or no speech detected",
+      }[status] || "Request failed",
+  });
 });
 async function start(port = process.env.PORT || 5000) {
   await evidence.inspect();

@@ -11,6 +11,13 @@ module.exports = (io) => {
   });
   io.on("connection", (s) => {
     const u = s.data.user;
+    let allowance = 100;
+    s.use((packet, next) => {
+      if (--allowance < 0) return s.disconnect(true);
+      next();
+    });
+    const refill = setInterval(() => (allowance = 100), 10000);
+    s.once("disconnect", () => clearInterval(refill));
     s.join("u" + u.user_id);
     let timeout,
       room,
@@ -118,6 +125,13 @@ insert into recordings(event_id,recording_status) select event_id,$5 from e retu
       } finally {
         busy = false;
       }
+    });
+    s.on("mic", (key) => {
+      if (active && key === active)
+        query(
+          "update communication_events set details=details||jsonb_build_object('micEnabled',now()) where event_id=$1 and not details?'micEnabled'",
+          key,
+        ).catch(() => s.disconnect(true));
     });
     s.on("release", (failed) => end(!!failed).catch(console.error));
     s.on("heard", async (key) => {

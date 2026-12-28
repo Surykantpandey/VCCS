@@ -278,7 +278,9 @@ function Review({ api, run, channels, tab, session }) {
             </b>
           </div>
           <p>
-            PTT {e.event_status} · Peer #{e.details?.peer || "—"} ·{" "}
+            PTT {e.event_status} ·{" "}
+            {e.details?.micEnabled ? "Mic enabled" : "Mic unconfirmed"} · Peer #
+            {e.details?.peer || "—"} ·{" "}
             {e.details?.connected ? "Connected" : "No link"} ·{" "}
             {e.details?.receivedEnergy
               ? "Receiver observed audio"

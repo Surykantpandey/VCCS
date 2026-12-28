@@ -35,6 +35,15 @@ async function inspect() {
   await query(
     `update recordings set recording_status='missing' where recording_status in ('pending','saving') and created_at<now()-interval '3 minutes'`,
   );
+  await query(
+    "update communication_events set event_status='failed' where event_type='ptt' and event_status='requested' and event_time<now()-interval '3 minutes'",
+  );
+  await query(
+    "insert into recordings(event_id,recording_status) select event_id,'missing' from communication_events e where event_type='ptt' and not exists(select 1 from recordings r where r.event_id=e.event_id)",
+  );
+  await query(
+    "update recordings set file_verified=false,recording_status='incomplete' where sha256 is null and (file_verified or recording_status='verified')",
+  );
   for (const row of await query(
     "select * from recordings where sha256 is not null",
   ))

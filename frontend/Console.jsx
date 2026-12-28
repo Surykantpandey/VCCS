@@ -178,6 +178,7 @@ export default function Console({ session, channels, api, notify }) {
           return;
         }
         track.enabled = true;
+        s.emit("mic", event);
         limit = setTimeout(stop, 60000);
         try {
           const recorder = new MediaRecorder(stream, {
@@ -199,7 +200,16 @@ export default function Console({ session, channels, api, notify }) {
               if (!key) record("Recording failed · review required");
             }
           };
-          rec.onerror = () => stop(true);
+          rec.onerror = () => {
+            recorder.onstop = null;
+            if (key === event) {
+              rec = null;
+              stop(true);
+            } else {
+              record("Recording failed");
+              api("/events/" + event + "/failure", "POST").catch(notify);
+            }
+          };
           start = performance.now();
           rec.start();
           record("Recording • mic live");
@@ -240,6 +250,7 @@ export default function Console({ session, channels, api, notify }) {
             e.currentTarget.setPointerCapture(e.pointerId);
             current.current.press();
           }}
+          onPointerCancel={() => current.current?.stop(true)}
           onLostPointerCapture={() => current.current?.stop()}
           onPointerUp={() => current.current?.stop()}
           onKeyDown={(e) => {
