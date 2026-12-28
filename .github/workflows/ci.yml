@@ -40,6 +40,6 @@ jobs:
           docker compose up -d --build
       - name: Check startup, browser bundle and audio storage
         run: |
-          curl --retry 10 --retry-delay 2 --retry-connrefused -fsS http://localhost:5000/ | grep 'VCCS Backend'
+          curl --retry 10 --retry-delay 2 --retry-all-errors -fsS http://localhost:5000/ | grep 'VCCS Backend'
           curl -fsS http://localhost:5000/main.js -o /dev/null
           docker compose exec -T web test -w /app/backend/audio
